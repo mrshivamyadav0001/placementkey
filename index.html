@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>/grind — DSA Placement Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1a; --panel:#111a2b; --panel2:#0d1524; --border:#1f2c45;
+  --text:#e7ecf7; --text-dim:#8a97b5; --text-faint:#5a6584;
+  --accent:#f5b942; --accent-dim:#8a6a24;
+  --easy:#34d399; --easy-dim:#0f3f30;
+  --medium:#fbbf24; --medium-dim:#4a3a0a;
+  --hard:#f87171; --hard-dim:#4a1f1f;
+  --link:#22d3ee;
+  --ring-track:#1a2440;
+  --shadow: 0 10px 40px rgba(0,0,0,0.4);
+  --radius:14px;
+  color-scheme: dark;
+}
+html[data-theme="light"]{
+  --bg:#f3f4f8; --panel:#ffffff; --panel2:#eceff6;
+  --border:#e0e3ee;
+  --text:#151a2b; --text-dim:#5b637d; --text-faint:#94a0bd;
+  --accent:#b5790a; --accent-dim:#f2dcae;
+  --easy:#0f9d63; --easy-dim:#d9f4e8;
+  --medium:#b5790a; --medium-dim:#faecd0;
+  --hard:#d43f4f; --hard-dim:#fbdde0;
+  --link:#0a8fa8;
+  --ring-track:#e3e7f2;
+  --shadow: 0 10px 30px rgba(30,40,80,0.08);
+  color-scheme: light;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:'Inter',sans-serif;
+  transition:background .25s ease, color .25s ease;
+  min-height:100vh;
+}
+code, .mono{font-family:'JetBrains Mono',monospace;}
+::selection{background:var(--accent); color:#0a0f1a;}
+
+/* ---------- topbar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 26px; background:rgba(10,15,26,0.85); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+html[data-theme="light"] .topbar{background:rgba(243,244,248,0.85);}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent); box-shadow:0 0 12px var(--accent);}
+.brand-text{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:17px; letter-spacing:-0.02em;}
+.brand-text span{color:var(--text-faint); font-weight:500;}
+.top-right{display:flex; align-items:center; gap:18px;}
+.clock-wrap{text-align:right; font-family:'JetBrains Mono',monospace;}
+.clock-time{font-size:15px; font-weight:700; letter-spacing:0.02em;}
+.clock-date{font-size:11px; color:var(--text-dim);}
+.theme-toggle{
+  width:44px;height:26px;border-radius:20px; background:var(--panel2); border:1px solid var(--border);
+  position:relative; cursor:pointer; flex-shrink:0;
+}
+.theme-toggle .knob{
+  position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%;
+  background:var(--accent); transition:left .2s ease; display:flex; align-items:center; justify-content:center; font-size:11px;
+}
+html[data-theme="light"] .theme-toggle .knob{left:20px;}
+
+.profile-badge{
+  display:flex; align-items:center; gap:8px; padding:6px 12px 6px 6px; border-radius:20px;
+  border:1px solid var(--border); background:var(--panel2); cursor:pointer;
+}
+.profile-avatar{
+  width:24px;height:24px;border-radius:50%; background:var(--accent); color:#1a1200; font-family:'JetBrains Mono',monospace;
+  font-weight:800; font-size:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.profile-name{font-size:12px; font-weight:600; font-family:'JetBrains Mono',monospace;}
+
+/* ---------- login modal ---------- */
+.modal-overlay{
+  position:fixed; inset:0; z-index:200; background:rgba(5,8,15,0.72); backdrop-filter:blur(4px);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+html[data-theme="light"] .modal-overlay{background:rgba(20,25,40,0.5);}
+.modal{
+  width:100%; max-width:400px; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+  padding:28px 26px; box-shadow:var(--shadow);
+}
+.modal .eyebrow{margin-bottom:6px;}
+.modal h2{margin:0 0 6px; font-size:20px; font-weight:800; letter-spacing:-0.01em;}
+.modal .modal-sub{font-size:12.5px; color:var(--text-dim); line-height:1.5; margin:0 0 20px;}
+.field{margin-bottom:14px;}
+.field label{display:block; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); margin-bottom:6px; font-family:'JetBrains Mono',monospace;}
+.field input{
+  width:100%; padding:11px 13px; border-radius:9px; border:1px solid var(--border); background:var(--panel2);
+  color:var(--text); font-size:13.5px; font-family:'Inter',sans-serif; outline:none;
+}
+.field input:focus{border-color:var(--accent);}
+.modal-btn{
+  width:100%; padding:12px; border-radius:9px; border:none; background:var(--accent); color:#1a1200;
+  font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px; cursor:pointer; margin-top:6px;
+}
+.modal-note{
+  margin-top:16px; font-size:11px; color:var(--text-faint); line-height:1.5; padding-top:14px; border-top:1px solid var(--border);
+}
+.modal-error{color:var(--hard); font-size:12px; margin:-6px 0 12px; display:none;}
+.modal-error.show{display:block;}
+.recent-profiles{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;}
+.recent-chip{
+  font-family:'JetBrains Mono',monospace; font-size:11px; padding:6px 10px; border-radius:16px; border:1px solid var(--border);
+  background:var(--panel2); cursor:pointer; color:var(--text-dim);
+}
+.auth-tabs{display:flex; gap:6px; background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:4px; margin-bottom:18px;}
+.auth-tab{
+  flex:1; text-align:center; padding:8px; border-radius:7px; font-family:'JetBrains Mono',monospace; font-size:12px;
+  font-weight:700; cursor:pointer; color:var(--text-dim); background:transparent;
+}
+.auth-tab.active{background:var(--accent); color:#1a1200;}
+.hide{display:none !important;}
+
+/* ---------- layout ---------- */
+.shell{max-width:1180px; margin:0 auto; padding:26px 22px 60px;}
+.hero{
+  display:grid; grid-template-columns:1.3fr 1fr; gap:18px; margin-bottom:26px;
+}
+@media (max-width:860px){.hero{grid-template-columns:1fr;}}
+
+.panel{
+  background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+  padding:20px 22px; box-shadow:var(--shadow);
+}
+.hero-main{display:flex; flex-direction:column; justify-content:center; gap:6px;}
+.eyebrow{font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.14em; color:var(--accent); font-weight:600;}
+.hero-main h1{margin:2px 0 4px; font-size:26px; font-weight:800; letter-spacing:-0.02em;}
+.hero-main p{margin:0; color:var(--text-dim); font-size:13.5px; line-height:1.5; max-width:52ch;}
+.hero-stats{display:flex; gap:22px; margin-top:14px;}
+.hero-stat b{display:block; font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:800;}
+.hero-stat span{font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em;}
+
+.streak-panel{display:flex; align-items:center; gap:18px;}
+.streak-flame{
+  width:64px;height:64px; border-radius:50%; flex-shrink:0;
+  background:conic-gradient(var(--accent) calc(var(--streak-pct,0)*1%), var(--ring-track) 0);
+  display:flex; align-items:center; justify-content:center; position:relative;
+}
+.streak-flame::before{content:''; position:absolute; inset:6px; border-radius:50%; background:var(--panel);}
+.streak-flame b{position:relative; font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:800;}
+.streak-info b{font-size:14px; display:block;}
+.streak-info .label{font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.06em; margin-top:2px;}
+.streak-info .sub{font-size:12px; color:var(--text-faint); margin-top:6px;}
+
+/* ---------- filters / nav ---------- */
+.controls{
+  display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px;
+}
+.search-box{
+  flex:1; min-width:200px; display:flex; align-items:center; gap:8px;
+  background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:9px 13px;
+}
+.search-box input{
+  border:none; background:transparent; outline:none; color:var(--text); font-size:13.5px; width:100%; font-family:'Inter',sans-serif;
+}
+.search-box svg{flex-shrink:0; opacity:.5;}
+.chip{
+  font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:600; padding:7px 13px; border-radius:20px;
+  border:1px solid var(--border); background:var(--panel); color:var(--text-dim); cursor:pointer; white-space:nowrap;
+  transition:all .15s ease;
+}
+.chip.active{background:var(--accent); color:#1a1200; border-color:var(--accent);}
+.chip[data-diff="Easy"].active{background:var(--easy); color:#04241a;}
+.chip[data-diff="Medium"].active{background:var(--medium); color:#2b1d02;}
+.chip[data-diff="Hard"].active{background:var(--hard); color:#330909;}
+
+.cat-nav{display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:18px; scrollbar-width:thin;}
+.cat-btn{
+  flex-shrink:0; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;
+  padding:9px 14px; border-radius:10px; border:1px solid var(--border); background:var(--panel);
+  color:var(--text-dim); cursor:pointer; display:flex; align-items:center; gap:8px;
+}
+.cat-btn .num{color:var(--accent); font-weight:700;}
+.cat-btn.active{border-color:var(--accent); color:var(--text); background:var(--panel2);}
+.cat-btn .prog{font-size:10px; color:var(--text-faint);}
+
+/* ---------- question list ---------- */
+.cat-block{margin-bottom:10px;}
+.cat-head{display:flex; align-items:baseline; gap:10px; margin:26px 0 10px;}
+.cat-head h2{font-size:16px; margin:0; font-family:'JetBrains Mono',monospace; letter-spacing:-0.01em;}
+.cat-head .modnum{color:var(--accent); font-weight:700;}
+.cat-head .count{font-size:11px; color:var(--text-faint);}
+
+.qrow{
+  display:grid; grid-template-columns:32px 1fr auto auto; gap:12px; align-items:center;
+  padding:11px 14px; border:1px solid var(--border); border-radius:10px; background:var(--panel);
+  margin-bottom:7px; transition:border-color .15s ease;
+}
+.qrow:hover{border-color:var(--accent-dim);}
+.qrow.done{opacity:.6;}
+.qrow.done .qname{text-decoration:line-through; text-decoration-color:var(--text-faint);}
+
+.check{
+  width:22px;height:22px;border-radius:6px;border:2px solid var(--border);
+  cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  background:transparent; color:transparent; font-size:13px;
+}
+.check.checked{background:var(--easy); border-color:var(--easy); color:#04241a;}
+
+.qmain{min-width:0;}
+.qname{font-size:13.8px; font-weight:600; margin-bottom:4px;}
+.qmeta{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+.badge{font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; padding:2px 7px; border-radius:5px; text-transform:uppercase; letter-spacing:.04em;}
+.badge.Easy{background:var(--easy-dim); color:var(--easy);}
+.badge.Medium{background:var(--medium-dim); color:var(--medium);}
+.badge.Hard, .badge.Medium\/Hard{background:var(--hard-dim); color:var(--hard);}
+.tag{font-size:10.5px; color:var(--text-faint); border:1px solid var(--border); padding:2px 7px; border-radius:5px;}
+.companies{font-size:11px; color:var(--text-faint); max-width:340px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+
+.qlinks{display:flex; gap:6px; flex-shrink:0;}
+.lnk{
+  font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600; padding:6px 10px; border-radius:7px;
+  border:1px solid var(--border); color:var(--link); text-decoration:none; white-space:nowrap;
+}
+.lnk.disabled{color:var(--text-faint); cursor:default; opacity:.5;}
+
+/* ---------- bottom dashboard ---------- */
+.dash{display:grid; grid-template-columns:1fr 1.6fr; gap:18px; margin-top:40px;}
+@media (max-width:860px){.dash{grid-template-columns:1fr;}}
+.dash h3{font-family:'JetBrains Mono',monospace; font-size:13px; margin:0 0 16px; letter-spacing:.02em; color:var(--text-dim); text-transform:uppercase;}
+
+.donut-wrap{display:flex; align-items:center; gap:20px;}
+.donut-legend{display:flex; flex-direction:column; gap:10px; font-size:12.5px;}
+.legend-item{display:flex; align-items:center; gap:8px;}
+.legend-dot{width:9px;height:9px;border-radius:2px;}
+.legend-item b{font-family:'JetBrains Mono',monospace;}
+
+.heatmap{display:flex; gap:3px; overflow-x:auto; padding:4px 2px;}
+.heat-col{display:flex; flex-direction:column; gap:3px;}
+.heat-cell{width:11px;height:11px;border-radius:3px; background:var(--ring-track);}
+.heat-cell[data-lvl="1"]{background:var(--easy-dim);}
+.heat-cell[data-lvl="2"]{background:var(--easy); opacity:.55;}
+.heat-cell[data-lvl="3"]{background:var(--easy);}
+.heat-foot{display:flex; justify-content:space-between; font-size:11px; color:var(--text-faint); margin-top:10px;}
+
+footer{text-align:center; color:var(--text-faint); font-size:11.5px; margin-top:50px; font-family:'JetBrains Mono',monospace;}
+footer a{color:var(--text-faint);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="dot"></div>
+    <div class="brand-text">grind<span>.tracker</span></div>
+  </div>
+  <div class="top-right">
+    <div class="clock-wrap">
+      <div class="clock-time mono" id="clockTime">--:--:--</div>
+      <div class="clock-date mono" id="clockDate">-- --- ----</div>
+    </div>
+    <div class="profile-badge" id="profileBadge" title="Switch profile">
+      <div class="profile-avatar" id="profileAvatar">?</div>
+      <span class="profile-name" id="profileNameLabel">Sign in</span>
+    </div>
+    <div class="theme-toggle" id="themeToggle" title="Toggle theme"><div class="knob">☀</div></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="loginOverlay">
+  <div class="modal">
+    <div class="eyebrow">// pick a profile</div>
+    <h2 id="modalTitle">Who's grinding?</h2>
+    <p class="modal-sub">Everyone using this link shares one tracker, so each person gets their own profile. This is <b>not secure</b> — it's just a name tag, not real account security.</p>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tabRegister">Register (new)</div>
+      <div class="auth-tab" id="tabLogin">Login (existing)</div>
+    </div>
+
+    <div class="recent-profiles" id="recentProfiles"></div>
+
+    <div class="field" id="fieldName">
+      <label for="loginName">Display name</label>
+      <input id="loginName" placeholder="e.g. Shivam" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="loginEmail" id="emailLabel">Email — this becomes your profile ID, use any email you'll remember</label>
+      <input id="loginEmail" placeholder="you@example.com" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="loginPin" id="pinLabel">Set a password</label>
+      <input id="loginPin" type="password" placeholder="anything you'll remember" autocomplete="off" />
+    </div>
+    <div class="modal-error" id="loginError"></div>
+    <button class="modal-btn" id="loginBtn">Create my profile →</button>
+    <div class="modal-note">Your checklist is stored under your email, visible to anyone with this link who enters the same email + PIN. Don't use a real password you use elsewhere.</div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <div class="hero">
+    <div class="panel hero-main">
+      <div class="eyebrow">// placement prep · shradha ma'am dsa sheet</div>
+      <h1>Your interview‑prep grind, tracked.</h1>
+      <p>185 hand‑picked DSA problems across 13 modules, mapped to the companies that actually ask them. Check them off, keep the streak alive, ship the offer.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><b id="statSolved">0</b><span>Solved</span></div>
+        <div class="hero-stat"><b id="statTotal">0</b><span>Total</span></div>
+        <div class="hero-stat"><b id="statPct">0%</b><span>Complete</span></div>
+      </div>
+    </div>
+    <div class="panel streak-panel">
+      <div class="streak-flame" id="streakFlame"><b id="streakNum">0</b></div>
+      <div class="streak-info">
+        <b id="streakLabel">0-day streak</b>
+        <div class="label">Current streak</div>
+        <div class="sub" id="streakSub">Solve one today to start a streak.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search-box">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" placeholder="Search a problem or company…" />
+    </div>
+    <div class="chip active" data-diff="all">All</div>
+    <div class="chip" data-diff="Easy">Easy</div>
+    <div class="chip" data-diff="Medium">Medium</div>
+    <div class="chip" data-diff="Hard">Hard</div>
+    <div class="chip" data-status="undone">Unsolved only</div>
+  </div>
+
+  <div class="cat-nav" id="catNav"></div>
+
+  <div id="listRoot"></div>
+
+  <div class="dash">
+    <div class="panel">
+      <h3>By difficulty</h3>
+      <div class="donut-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120" id="donutSvg"></svg>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Grind calendar — last 14 weeks</h3>
+      <div class="heatmap" id="heatmap"></div>
+      <div class="heat-foot"><span id="heatSpan"></span><span>Today ➜</span></div>
+    </div>
+  </div>
+
+  <footer>built for placement prep · data stays on this device · <span id="footYear"></span></footer>
+</div>
+
+<script>
+/* ============================= DATA ============================= */
+// [name, difficulty, companies, prereq, url]
+const CATEGORIES = [
+["Arrays",[
+["Majority Element","Easy","Amazon, Google","",""],
+["Repeat & missing number","Easy","Amazon","Hashing",""],
+["Merge 2 sorted arrays without extra space","Easy","Amdocs, Brocade, Goldman Sachs, Adobe","Sorting",""],
+["Single Number","Easy","","",""],
+["Stock Buy & Sell","Easy","Amazon, Flipkart, Microsoft, Google","",""],
+["Kadane's Algorithm","Medium","Microsoft, Facebook","",""],
+["Pow(x, n)","Medium","","",""],
+["Container With Most Water","Medium","Flipkart, Dunzo","",""],
+["Sort array of 0s, 1s & 2s","Medium","Microsoft, Amazon, MakeMyTrip","Sorting",""],
+["3Sum","Medium","Adobe, Amazon, Microsoft, Morgan Stanley","Hashing",""],
+["4Sum","Medium","","Hashing",""],
+["Search a 2D Matrix","Medium","","2D Array",""],
+["Next Permutation","Medium","Adobe, GoldmanSachs, Uber","Sorting",""],
+["Merge Overlapping Intervals","Medium","Google","Sorting",""],
+["Longest Substring Without Repeating","Medium","Morgan Stanley, Amazon","String",""],
+["Set Matrix Zeroes","Medium","Microsoft, Amazon","Sets",""],
+["Word Search","Medium","Ola, GoldmanSachs, Google","Recursion",""],
+["Product of Array Except Self","Medium","Amazon, Intuit, Morgan Stanley, Flipkart","",""],
+["Subarray Sum Equals K","Medium","","Hashing",""],
+["Find the Duplicate Number","Medium","Amazon, Flipkart, Paytm, Qualcomm, Zoho","LL Cycles",""],
+["Count Inversions","Medium/Hard","Adobe, Amazon, Flipkart, Microsoft, Myntra","Merge Sort",""],
+["Trapping Rainwater","Hard","Samsung","",""],
+["Sliding Window Maximum","Hard","Amazon, Directi, Flipkart, Microsoft, Google","Hashing",""],
+["Reverse Pairs","Hard","","Merge Sort",""],
+["Largest Rectangle in Histogram","Hard","","",""]
+]],
+["Binary Search",[
+["Search in Rotated Sorted Array","Medium","Microsoft, Google, Adobe, Amazon, Flipkart","",""],
+["Peak Index in Mountain Array","Medium","","",""],
+["Single Element in Sorted Array","Medium","","",""],
+["Allocate Minimum Pages (Book Allocation)","Medium","Google, Infosys, Amazon, Microsoft","",""],
+["Painter's Partition","Medium","","",""],
+["Aggressive Cows","Medium","Adobe","",""],
+["Median of Two Sorted Arrays","Hard","Amazon, Samsung, Microsoft, Google","",""]
+]],
+["Strings",[
+["Valid Palindrome","Easy","Amazon, Cisco, Facebook, Morgan Stanley, Paytm","",""],
+["Longest Common Prefix","Easy","Adobe, Blinkit, Dunzo","",""],
+["Valid Anagram","Easy","Google, Adobe, Flipkart, Nagarro","",""],
+["Reverse Words in a String","Medium","","",""],
+["Remove All Occurrences of a Substring","Medium","","",""],
+["Permutation in String","Medium","Adobe, GoldmanSachs, Uber","",""],
+["String Compression","Medium","","",""],
+["Group Anagrams","Medium","Samsung, Adobe, Amazon","",""],
+["Minimum Window Substring","Hard","Amazon, Google, MakeMyTrip, Microsoft, Atlassian","",""],
+["KMP Algorithm","Hard","","",""],
+["Rabin–Karp (concept)","Hard","","",""]
+]],
+["Recursion & Backtracking",[
+["Combination Sum I","Medium","Adobe, Amazon, Microsoft, Oracle, Salesforce","",""],
+["Combination Sum II","Medium","Adobe, Amazon, Microsoft, Goldman Sachs","",""],
+["Palindrome Partitioning","Medium","Meta, Adobe, Infosys, Walmart Labs, Amazon","",""],
+["Knight's Tour","Medium","Google, Amazon, Microsoft, Meta, Citadel","",""],
+["M Coloring Problem","Medium","Google, Amazon, Microsoft, Meta, Citadel","",""],
+["Rat in a Maze","Medium","Amazon","",""],
+["Subsets II","Medium","Google, Amazon, Microsoft, Meta, Flipkart, Uber","",""],
+["Merge Sort","Medium","Google, Amazon, Meta, Microsoft","",""],
+["N-Queens","Hard","Microsoft, Amazon","",""],
+["Sudoku Solver","Hard","Amazon, Apple, Meta, Infosys, Oracle, Adobe","",""],
+["Count Inversions","Hard","Google, Amazon, Salesforce","",""]
+]],
+["Linked List",[
+["Reverse a Linked List","Easy","Google, Meta, Apple, Microsoft, Amazon","",""],
+["Middle of a Linked List","Easy","Amazon, Meta, Google, Goldman Sachs","",""],
+["Merge Two Sorted Linked Lists","Easy","Accolite, Amazon, Flipkart, Microsoft, Oracle","",""],
+["Check if Linked List is Palindrome","Easy","Amazon, Meta, Google, Cisco, Samsung","",""],
+["Detect Cycle in Linked List","Easy","Google, Meta, Microsoft, Amazon, Nvidia","",""],
+["Remove Cycle in Linked List","Medium","Amazon, Meta, Apple","",""],
+["Flatten a Linked List","Medium","Google, Amazon, Meta, Microsoft, Uber","",""],
+["Clone Linked List with Random Pointers","Medium","Meta, Amazon, Microsoft, Google, Nvidia","",""],
+["Add Two Numbers","Medium","Google, Amazon, Meta, Microsoft, TCS","",""],
+["Reverse Linked List II","Medium","Google, Amazon, Meta, Microsoft, Adobe","",""],
+["LRU Cache","Medium","Nvidia, Google, Meta, Amazon, Microsoft","",""],
+["Rotate a Linked List","Medium","Amazon, Google, Meta, Microsoft, Uber","",""],
+["Reverse Nodes in K-Groups","Hard","Google, Amazon, Meta, Microsoft, Apple","",""]
+]],
+["Stack & Queue",[
+["Implement Stack using Queue","Easy","Google, Meta, Amazon, Microsoft","",""],
+["Implement Queue using Stack","Easy","Amazon, Google, Microsoft, Netflix","",""],
+["Next Greater Element I","Easy","Amazon, Meta, Swiggy, Microsoft, Google","",""],
+["Valid Parenthesis","Easy","Google, Meta, Amazon, LinkedIn, IBM","",""],
+["1st Non‑Repeating Character in Stream","Easy","Amazon, Goldman Sachs, Google, Apple, Meta","",""],
+["Reverse 1st K Elements of Queue","Easy","Microsoft, Amdocs, Amazon","",""],
+["Time Needed to Buy Tickets","Easy","Uber, Amazon, Microsoft, Google, Meta","",""],
+["Next Greater Element II","Medium","Amazon, Uber","",""],
+["Previous Smaller Element","Medium","Amazon, Meta, Microsoft, Apple, Visa","",""],
+["Celebrity Problem","Medium","LinkedIn, Meta, Microsoft, Amazon, Uber","",""],
+["Get Min Element from Stack","Medium","Google, Meta, Amazon, Salesforce","",""],
+["Circular Tour / Gas Station","Medium","Amazon, Microsoft, Goldman Sachs, IBM","",""],
+["Rotten Oranges","Medium","Amazon, Google, Microsoft, Meta, Oracle","",""],
+["Stock Span","Medium","Amazon, Google, Microsoft, Oracle, Samsung","",""],
+["Max Area in Histogram","Hard","Adobe, Apple, Meta, Amazon, Google","",""]
+]],
+["Binary Trees",[
+["Inorder Traversal","Easy","Google, Amazon, Meta, Microsoft, Adobe","",""],
+["Preorder Traversal","Easy","Salesforce, Amazon, Microsoft, Meta, Google","",""],
+["Postorder Traversal","Easy","Amazon, Meta, Google, Apple, Adobe","",""],
+["Symmetric Tree","Easy","Amazon, Google, Oracle, Apple, Meta, Uber","",""],
+["Minimum Distance Between Nodes","Easy","Amazon, Google, Meta, LinkedIn, Adobe","",""],
+["Are Two Trees Identical","Easy","Meta, Google, Microsoft","",""],
+["Morris Inorder Traversal","Easy","Google, Amazon, Meta, Apple, Adobe","",""],
+["Diameter of Binary Tree","Easy","Google, Amazon, Meta, Microsoft, Apple","",""],
+["Check if Tree is Height Balanced","Easy","Amazon, Meta, Google, Visa, Oracle","",""],
+["Subtree of Another Tree","Easy","Amazon, Google, Microsoft, Adobe, Uber","",""],
+["Check if Binary Tree is Mirror","Easy","Amazon, Google, Meta, Uber, Morgan Stanley","",""],
+["Top View of a Binary Tree","Medium","Amazon, Google, Meta, LinkedIn, Apple","",""],
+["Bottom View of a Binary Tree","Medium","Meta, Amazon, Google, Uber, Oracle","",""],
+["Level Order Traversal","Medium","Josh Technology, Amazon, Google, Adobe","",""],
+["Kth Level of Tree","Medium","Meta, Google, Amazon, Adobe, Microsoft","",""],
+["Lowest Common Ancestor","Medium","Meta, Amazon, Google, LinkedIn, Intuit","",""],
+["Transform to Sum Tree","Medium","SAP, Amazon, Ebay, Microsoft","",""],
+["Construct BT from Inorder & Preorder","Medium","Amazon, Microsoft, Meta, Adobe, Uber","",""],
+["Construct BT from Inorder & Postorder","Medium","Google, Amazon, Microsoft, Adobe, Bloomberg","",""],
+["Flatten Binary Tree to Linked List","Medium","Google, Meta, Amazon, Microsoft, Myntra","",""],
+["Maximum Width of Binary Tree","Medium","Amazon, Meta, Uber, Microsoft, Google","",""],
+["Zig‑Zag Traversal","Medium","Amazon, Meta, Microsoft, Google, Oracle","",""],
+["Maximum Path Sum","Hard","Google, Meta, Amazon, Oracle, Goldman Sachs","",""],
+["Kth Ancestor","Hard","Google, Amazon, Microsoft","",""]
+]],
+["BST",[
+["Kth Largest in BST","Easy","Meta, Amazon, Google, Adobe, Atlassian","",""],
+["Sorted Array to Balanced BST","Easy","Amazon, Google, Meta, Apple, Adobe","",""],
+["Validate BST","Medium","Amazon, Google, Meta, Salesforce, IBM","",""],
+["Kth Smallest in BST","Medium","Accolite, Amazon, Google, Uber, Microsoft","",""],
+["LCA in BST","Medium","Meta, Amazon, LinkedIn, Bloomberg, Oracle","",""],
+["Populate Next Right Pointers","Medium","Meta, Amazon, Walmart Labs, Flipkart","",""],
+["Recover BST","Medium","Microsoft, Amazon, Google, Oracle, Adobe","",""],
+["Construct BST from Preorder","Medium","Adobe, Meta, Google, Microsoft","",""],
+["BST Iterator","Medium","Meta, Amazon, Microsoft, LinkedIn, Adobe","",""],
+["Flatten BST to Sorted List","Medium","Meta, Microsoft, Amazon, Nvidia","",""],
+["Inorder Successor in BST","Medium","Amazon, Google, Meta, Citadel, Nvidia","",""],
+["Inorder Predecessor in BST","Medium","Microsoft, Bloomberg","",""],
+["Largest BST in Binary Tree","Hard","Microsoft, Meta","",""],
+["Serialize & Deserialize BST","Hard","Amazon, Google, Meta, Oracle, Flipkart","",""],
+["Merge Two BSTs","Hard","Meta, Microsoft","",""]
+]],
+["Heaps",[
+["Merge K Sorted Arrays","Easy","Google, Meta, Amazon, Microsoft, Cisco","","https://leetcode.com/problems/merge-sorted-array/description/"],
+["K Most Frequent Elements","Medium","Meta, Amazon, Google, Microsoft, Uber","","https://leetcode.com/problems/top-k-frequent-elements/description/"],
+["Heap Sort","Medium","Adobe, TCS, Amazon, Google, Meta","","https://leetcode.com/problems/sort-an-array/description/"],
+["Kth Smallest Element in Sorted Matrix","Medium","Amazon, Meta, Apple, Phonepe, Salesforce","","https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/description/"],
+["Median from Data Stream","Hard","Google, Amazon, Meta, Apple, Microsoft","","https://leetcode.com/problems/find-median-from-data-stream/description/"],
+["Smallest Range in K Sorted Lists","Hard","Amazon, Phonepe, Meta, Microsoft, Flipkart","","https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/description/"]
+]],
+["Trie",[
+["Longest Common Prefix","Easy","Amazon, TCS, Visa, Accenture, Google","","https://leetcode.com/problems/longest-common-prefix/description/"],
+["Word Break Problem","Medium","Amazon, Google, Netflix, Intuit, Flipkart","","https://leetcode.com/problems/word-break/description/"],
+["Implement a Phone Directory","Medium","Google","","https://leetcode.com/problems/design-phone-directory/description/"],
+["Implement a Trie","Medium","Google, Amazon, Apple, Meta, Uber","","https://leetcode.com/problems/implement-trie-prefix-tree/description/"],
+["Longest String with All Prefixes","Medium","Google","","https://leetcode.com/problems/longest-word-with-all-prefixes/description/"]
+]],
+["Graph",[
+["Flood Fill Algorithm","Easy","Samsung, Flipkart, SAP Labs, Ola, Amazon","","https://leetcode.com/problems/flood-fill/description/"],
+["BFS Traversal","Medium","Samsung, Intuit, Accolite, Amazon","","https://leetcode.com/problems/clone-graph/description/"],
+["DFS Traversal","Medium","Amazon, Meta, Google, Visa, Adobe","","https://leetcode.com/problems/clone-graph/description/"],
+["Detect Cycle in Undirected Graph (BFS)","Medium","Amazon, Meta, Google, Visa, Adobe","","https://leetcode.com/problems/redundant-connection/"],
+["Detect Cycle in Undirected Graph (DFS)","Medium","Google, Meta, Microsoft, Inmobi, Amazon","","https://leetcode.com/problems/redundant-connection/"],
+["Detect Cycle in Directed Graph (BFS)","Medium","Google, Meta, Microsoft, Inmobi, Amazon","","https://leetcode.com/problems/course-schedule/description/"],
+["Detect Cycle in Directed Graph (DFS)","Medium","Google, Amazon, Meta, Microsoft, Apple","","https://leetcode.com/problems/course-schedule/description/"],
+["Topological Sorting (DFS)","Medium","Flipkart, Morgan Stanley, Accolite, Amazon","","https://leetcode.com/problems/course-schedule-ii/"],
+["Prim's Algorithm (MST)","Medium","Flipkart, Morgan Stanley, Accolite, Amazon","","https://leetcode.com/problems/min-cost-to-connect-all-points/description/"],
+["Bellman Ford Algorithm","Medium","Amazon, Google, Meta, Salesforce, Intuit","","https://leetcode.com/problems/group-the-people-given-the-group-size-they-belong-to/description/"],
+["Floyd Warshall Algorithm","Medium","Flipkart, Microsoft","","https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/description/"],
+["Kosaraju's SCC Algorithm","Medium","Amazon, Meta, Stripe, Airbnb, Oracle","","https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/description/"],
+["Check Bipartite Graph","Medium","Amazon, Adobe, Directi, Uber, Microsoft","","https://leetcode.com/problems/is-graph-bipartite/description/"],
+["Number of Islands","Medium","Amazon, Adobe, Directi, Uber, Microsoft","","https://leetcode.com/problems/number-of-islands/description/"],
+["Rotten Oranges","Medium","Sharechat, Directi, Amazon, Microsoft","","https://leetcode.com/problems/rotting-oranges/description/"],
+["01 Matrix","Medium","Google, Uber, Meta, Microsoft, Amazon","","https://leetcode.com/problems/01-matrix/description/"],
+["Course Schedule I & II","Medium","Amazon, Google, Zoho, Oracle, Samsung","","https://leetcode.com/problems/course-schedule-ii/description/"],
+["Alien Dictionary","Hard","Google, Amazon, LinkedIn, Doordash, Flipkart","","https://leetcode.com/problems/alien-dictionary/description/"],
+["Cheapest Flights Within K Stops","Medium","Google, Amazon, Meta, Adobe, Uber","","https://leetcode.com/problems/cheapest-flights-within-k-stops/description/"],
+["Clone a Graph","Medium","Amazon, Microsoft, Meta, LinkedIn, Oracle","","https://leetcode.com/problems/clone-graph/description/"],
+["Most Stones Removed","Medium","Microsoft, Flipkart, Pinterest, Meta, Uber","","https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/description/"],
+["Number of Provinces","Medium","Paytm","","https://leetcode.com/problems/number-of-provinces/"],
+["Number of Ways to Arrive at Destination","Medium","Phonepe, Google, Apple, Microsoft, Amazon","","https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/description/"],
+["Topological Sorting (BFS)","Hard","Sprinklr, Google, Amazon, Meta","","https://leetcode.com/problems/longest-increasing-path-in-a-matrix/description/"],
+["Dijkstra's Algorithm","Hard","Google, Amazon, Meta","","https://leetcode.com/problems/minimum-cost-to-reach-destination-in-time/description/"],
+["Kruskal's Algorithm (MST)","Hard","Airbnb, Citadel, Uber, Google, Meta","","https://leetcode.com/problems/min-cost-to-connect-all-points/description/"]
+]],
+["Dynamic Programming",[
+["Best Time to Buy & Sell Stock I","Easy","Amazon, Flipkart, Goldman Sachs, Microsoft","",""],
+["0‑1 Knapsack","Medium","Amazon, Directi, Flipkart, Microsoft","",""],
+["Target Sum Subset","Medium","Myntra, Microsoft, Meta, Amazon","",""],
+["Unbounded Knapsack","Medium","Amazon, Google","",""],
+["Coin Change","Medium","Adobe, Salesforce, Amazon, Google, Microsoft","",""],
+["Longest Common Subsequence","Medium","Amazon, Microsoft, Meta, TCS, Oracle","",""],
+["Longest Common Substring","Medium","Morgan Stanley, Amazon, Microsoft","",""],
+["Edit Distance","Medium","Goldman Sachs, Paypal, Salesforce, Atlassian","",""],
+["Longest Increasing Subsequence","Medium","Amazon, Google, LinkedIn, Cisco, Meta","",""],
+["Palindromic Partitioning (MCM)","Medium","Google, Goldman Sachs, Citrix, TCS, Meta","",""],
+["Maximum Product Subarray","Medium","Amazon, Goldman Sachs, Apple, Adobe, Uber","",""],
+["Unique BSTs","Medium","Amazon, Google","",""],
+["Longest Palindromic Subsequence","Medium","Google, Microsoft, Oracle, Amazon","",""],
+["Best Time to Buy & Sell Stock II","Medium","Walmart, Flipkart","",""],
+["Nth Catalan Number","Medium","Amazon, Google, Meta, Microsoft, Infosys","",""],
+["Minimum Partitioning","Hard","Oracle, Phonepe, Adobe, Apple","",""],
+["Wildcard Pattern Matching","Hard","LinkedIn, Adobe, Uber, Meta, Amazon","",""],
+["Rod Cutting","Hard","Uber, Samsung, Arcesium, Google, Amazon","",""],
+["Egg Dropping Puzzle","Hard","Microsoft, Amazon, Ola, Salesforce, Apple","",""],
+["Longest Bitonic Subsequence","Hard","Amazon, Goldman Sachs, Google, Hike, Oracle","",""],
+["Matrix Chain Multiplication","Hard","Amazon, Microsoft, Google, Meta","",""]
+]],
+["Greedy",[
+["Assign Cookies","Easy","Amazon, Accenture, Uber, Adobe, Meta","",""],
+["Indian Coins (Min Coins)","Medium","Accolite, Amazon, Morgan Stanley, Oracle","",""],
+["Fractional Knapsack","Medium","Microsoft","",""],
+["Maximum Length of Pair Chain","Medium","Amazon, Bloomberg, Swiggy, Adobe, Apple","",""],
+["Activity Selection","Medium","Meta, Amazon, Google, Microsoft","",""],
+["Job Scheduling","Hard","Amazon, Microsoft, Airbnb, Adobe, Phonepe","",""]
+]]
+];
+
+// build flat list with ids
+const QUESTIONS = [];
+CATEGORIES.forEach(([cat, items], ci) => {
+  items.forEach((q, qi) => {
+    QUESTIONS.push({id: `${ci}-${qi}`, cat, catIndex: ci, name:q[0], diff:q[1], companies:q[2], prereq:q[3], url:q[4]});
+  });
+});
+
+/* ============================= STATE ============================= */
+let progress = { completed: {} }; // {id: 'YYYY-MM-DD'}
+let activeDiff = 'all';
+let activeCat = -1; // -1 = all
+let onlyUndone = false;
+let searchTerm = '';
+let currentProfile = null; // {email, name, pin}
+
+const DEVICE_KEY = 'dsa-tracker-last-profile-v1';   // personal, per Claude account/device
+const RECENTS_KEY = 'dsa-tracker-recent-emails-v1';  // shared, so the picker shows who's used this link
+
+function profileKey(email){ return 'dsa-profile-' + email.trim().toLowerCase(); }
+
+async function saveProgress(){
+  if(!currentProfile) return;
+  try{
+    const payload = { name: currentProfile.name, pin: currentProfile.pin, completed: progress.completed };
+    await window.storage.set(profileKey(currentProfile.email), JSON.stringify(payload), true);
+  }catch(e){ console.error('save failed', e); }
+}
+
+async function rememberDevice(email){
+  try{ await window.storage.set(DEVICE_KEY, email, false); }catch(e){}
+}
+async function getRememberedEmail(){
+  try{ const res = await window.storage.get(DEVICE_KEY, false); return res ? res.value : null; }catch(e){ return null; }
+}
+async function addToRecents(email, name){
+  try{
+    const res = await window.storage.get(RECENTS_KEY, true);
+    let list = res && res.value ? JSON.parse(res.value) : [];
+    list = list.filter(p => p.email !== email);
+    list.unshift({email, name});
+    list = list.slice(0, 12);
+    await window.storage.set(RECENTS_KEY, JSON.stringify(list), true);
+  }catch(e){}
+}
+async function loadRecents(){
+  try{
+    const res = await window.storage.get(RECENTS_KEY, true);
+    return res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){ return []; }
+}
+
+async function loginProfile(email, name, pin, mode){
+  const errEl = document.getElementById('loginError');
+  errEl.classList.remove('show');
+  email = email.trim().toLowerCase();
+
+  if(mode === 'register'){
+    if(!email || !name.trim() || pin.length < 4){
+      errEl.textContent = 'Enter a name, a valid email, and a password (4+ characters).';
+      errEl.classList.add('show');
+      return;
+    }
+  } else {
+    if(!email || pin.length < 4){
+      errEl.textContent = 'Enter your email and your password.';
+      errEl.classList.add('show');
+      return;
+    }
+  }
+
+  try{
+    const res = await window.storage.get(profileKey(email), true);
+    const existing = res && res.value ? JSON.parse(res.value) : null;
+
+    if(mode === 'register'){
+      if(existing){
+        errEl.textContent = 'That email is already registered — switch to the Login tab instead.';
+        errEl.classList.add('show');
+        return;
+      }
+      progress.completed = {};
+      currentProfile = {email, name: name.trim(), pin};
+      await saveProgress();
+    } else {
+      if(!existing){
+        errEl.textContent = "No profile found for that email — switch to the Register tab to create one.";
+        errEl.classList.add('show');
+        return;
+      }
+      if(existing.pin !== pin){
+        errEl.textContent = 'Wrong password for that email.';
+        errEl.classList.add('show');
+        return;
+      }
+      progress.completed = existing.completed || {};
+      currentProfile = {email, name: existing.name, pin};
+    }
+
+    await rememberDevice(email);
+    await addToRecents(email, currentProfile.name);
+    closeLoginModal();
+    updateProfileBadge();
+    render();
+  }catch(e){
+    errEl.textContent = 'Something went wrong saving your profile — try again.';
+    errEl.classList.add('show');
+  }
+}
+
+function updateProfileBadge(){
+  if(!currentProfile){
+    document.getElementById('profileAvatar').textContent = '?';
+    document.getElementById('profileNameLabel').textContent = 'Sign in';
+    return;
+  }
+  document.getElementById('profileAvatar').textContent = currentProfile.name.trim()[0].toUpperCase();
+  document.getElementById('profileNameLabel').textContent = currentProfile.name;
+}
+
+function openLoginModal(prefill){
+  document.getElementById('loginOverlay').style.display = 'flex';
+  document.getElementById('loginError').classList.remove('show');
+  document.getElementById('loginName').value = prefill && prefill.name ? prefill.name : '';
+  document.getElementById('loginEmail').value = prefill && prefill.email ? prefill.email : '';
+  document.getElementById('loginPin').value = '';
+  renderRecents();
+}
+function closeLoginModal(){
+  document.getElementById('loginOverlay').style.display = 'none';
+}
+
+async function renderRecents(){
+  const wrap = document.getElementById('recentProfiles');
+  const list = await loadRecents();
+  if(list.length === 0){ wrap.innerHTML = ''; return; }
+  wrap.innerHTML = list.map(p => `<div class="recent-chip" data-email="${p.email}" data-name="${p.name}">${p.name}</div>`).join('');
+  wrap.querySelectorAll('.recent-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      setAuthMode('login');
+      document.getElementById('loginName').value = chip.dataset.name;
+      document.getElementById('loginEmail').value = chip.dataset.email;
+      document.getElementById('loginPin').focus();
+    });
+  });
+}
+
+let authMode = 'register';
+function setAuthMode(mode){
+  authMode = mode;
+  document.getElementById('tabRegister').classList.toggle('active', mode==='register');
+  document.getElementById('tabLogin').classList.toggle('active', mode==='login');
+  document.getElementById('fieldName').classList.toggle('hide', mode==='login');
+  document.getElementById('emailLabel').textContent = mode==='register'
+    ? "Email — this becomes your profile ID, use any email you'll remember"
+    : "Email you registered with";
+  document.getElementById('pinLabel').textContent = mode==='register' ? 'Set a password' : 'Your password';
+  document.getElementById('loginBtn').textContent = mode==='register' ? 'Create my profile →' : 'Log in →';
+  document.getElementById('loginError').classList.remove('show');
+}
+document.getElementById('tabRegister').addEventListener('click', ()=> setAuthMode('register'));
+document.getElementById('tabLogin').addEventListener('click', ()=> setAuthMode('login'));
+
+document.getElementById('loginBtn').addEventListener('click', ()=>{
+  loginProfile(document.getElementById('loginEmail').value, document.getElementById('loginName').value, document.getElementById('loginPin').value, authMode);
+});
+['loginName','loginEmail','loginPin'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown', e=>{
+    if(e.key === 'Enter') document.getElementById('loginBtn').click();
+  });
+});
+document.getElementById('profileBadge').addEventListener('click', ()=>{
+  setAuthMode('login');
+  openLoginModal(currentProfile || {});
+});
+
+async function initAuth(){
+  const remembered = await getRememberedEmail();
+  if(remembered){
+    try{
+      const res = await window.storage.get(profileKey(remembered), true);
+      if(res && res.value){
+        const existing = JSON.parse(res.value);
+        currentProfile = {email: remembered, name: existing.name, pin: existing.pin};
+        progress.completed = existing.completed || {};
+        closeLoginModal();
+        updateProfileBadge();
+        render();
+        return;
+      }
+    }catch(e){}
+  }
+  openLoginModal();
+}
+
+function todayStr(d=new Date()){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function toggleDone(id){
+  if(progress.completed[id]){ delete progress.completed[id]; }
+  else { progress.completed[id] = todayStr(); }
+  saveProgress();
+  render();
+}
+
+/* ============================= CLOCK ============================= */
+function tickClock(){
+  const now = new Date();
+  document.getElementById('clockTime').textContent = now.toLocaleTimeString('en-IN', {hour12:true});
+  document.getElementById('clockDate').textContent = now.toLocaleDateString('en-IN', {weekday:'short', day:'2-digit', month:'short', year:'numeric'});
+}
+setInterval(tickClock, 1000); tickClock();
+document.getElementById('footYear').textContent = new Date().getFullYear();
+
+/* ============================= THEME ============================= */
+const themeToggle = document.getElementById('themeToggle');
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  themeToggle.querySelector('.knob').textContent = t === 'dark' ? '☾' : '☀';
+}
+let currentTheme = 'dark';
+themeToggle.addEventListener('click', ()=>{
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  applyTheme(currentTheme);
+});
+applyTheme(currentTheme);
+
+/* ============================= CATEGORY NAV ============================= */
+const catNav = document.getElementById('catNav');
+function renderCatNav(){
+  catNav.innerHTML = '';
+  const allBtn = document.createElement('div');
+  allBtn.className = 'cat-btn' + (activeCat===-1?' active':'');
+  allBtn.innerHTML = `<span class="num">*</span> All modules`;
+  allBtn.onclick = ()=>{ activeCat=-1; render(); };
+  catNav.appendChild(allBtn);
+
+  CATEGORIES.forEach(([cat, items], ci)=>{
+    const done = items.filter((q,qi)=> progress.completed[`${ci}-${qi}`]).length;
+    const btn = document.createElement('div');
+    btn.className = 'cat-btn' + (activeCat===ci?' active':'');
+    btn.innerHTML = `<span class="num">${String(ci+1).padStart(2,'0')}</span> ${cat} <span class="prog">${done}/${items.length}</span>`;
+    btn.onclick = ()=>{ activeCat=ci; render(); };
+    catNav.appendChild(btn);
+  });
+}
+
+/* ============================= FILTER CHIPS ============================= */
+document.querySelectorAll('.chip[data-diff]').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip[data-diff]').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    activeDiff = chip.dataset.diff;
+    render();
+  });
+});
+document.querySelector('.chip[data-status="undone"]').addEventListener('click', function(){
+  onlyUndone = !onlyUndone;
+  this.classList.toggle('active');
+  render();
+});
+document.getElementById('searchInput').addEventListener('input', (e)=>{
+  searchTerm = e.target.value.trim().toLowerCase();
+  render();
+});
+
+/* ============================= LIST RENDER ============================= */
+const listRoot = document.getElementById('listRoot');
+function matchesFilters(q){
+  if(activeCat !== -1 && q.catIndex !== activeCat) return false;
+  if(activeDiff !== 'all' && !q.diff.startsWith(activeDiff)) return false;
+  if(onlyUndone && progress.completed[q.id]) return false;
+  if(searchTerm){
+    const hay = (q.name+' '+q.companies+' '+q.cat).toLowerCase();
+    if(!hay.includes(searchTerm)) return false;
+  }
+  return true;
+}
+
+function renderList(){
+  listRoot.innerHTML = '';
+  CATEGORIES.forEach(([cat, items], ci)=>{
+    if(activeCat !== -1 && ci !== activeCat) return;
+    const catQuestions = QUESTIONS.filter(q=> q.catIndex===ci && matchesFilters(q));
+    if(catQuestions.length === 0) return;
+
+    const block = document.createElement('div');
+    block.className = 'cat-block';
+    const doneCount = items.filter((q,qi)=>progress.completed[`${ci}-${qi}`]).length;
+    block.innerHTML = `<div class="cat-head"><h2><span class="modnum">${String(ci+1).padStart(2,'0')}</span> · ${cat}</h2><span class="count">${doneCount}/${items.length} solved</span></div>`;
+
+    catQuestions.forEach(q=>{
+      const isDone = !!progress.completed[q.id];
+      const row = document.createElement('div');
+      row.className = 'qrow' + (isDone ? ' done' : '');
+      const diffClass = q.diff.replace(' ','');
+      row.innerHTML = `
+        <div class="check ${isDone?'checked':''}" data-id="${q.id}">${isDone?'✓':''}</div>
+        <div class="qmain">
+          <div class="qname">${q.name}</div>
+          <div class="qmeta">
+            <span class="badge ${diffClass}">${q.diff}</span>
+            ${q.prereq ? `<span class="tag">${q.prereq}</span>` : ''}
+            ${q.companies ? `<span class="companies" title="${q.companies}">${q.companies}</span>` : ''}
+          </div>
+        </div>
+        <div class="qlinks">
+          ${q.url ? `<a class="lnk" href="${q.url}" target="_blank" rel="noopener">Problem →</a>` : `<span class="lnk disabled">No link</span>`}
+        </div>
+      `;
+      row.querySelector('.check').addEventListener('click', ()=> toggleDone(q.id));
+      block.appendChild(row);
+    });
+    listRoot.appendChild(block);
+  });
+
+  if(listRoot.children.length === 0){
+    listRoot.innerHTML = `<div class="panel" style="text-align:center;color:var(--text-dim);padding:40px;">No problems match your filters.</div>`;
+  }
+}
+
+/* ============================= STATS / STREAK ============================= */
+function computeStreak(){
+  const dates = new Set(Object.values(progress.completed));
+  if(dates.size === 0) return {current:0, dates};
+  let streak = 0;
+  let cursor = new Date();
+  // if nothing done today, streak can still count backwards starting yesterday
+  if(!dates.has(todayStr(cursor))){
+    cursor.setDate(cursor.getDate()-1);
+  }
+  while(dates.has(todayStr(cursor))){
+    streak++;
+    cursor.setDate(cursor.getDate()-1);
+  }
+  return {current:streak, dates};
+}
+
+function renderStats(){
+  const total = QUESTIONS.length;
+  const solved = Object.keys(progress.completed).length;
+  const pct = total ? Math.round((solved/total)*100) : 0;
+  document.getElementById('statSolved').textContent = solved;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statPct').textContent = pct + '%';
+
+  const {current} = computeStreak();
+  document.getElementById('streakNum').textContent = current;
+  document.getElementById('streakLabel').textContent = `${current}-day streak`;
+  document.getElementById('streakFlame').style.setProperty('--streak-pct', Math.min(current*10,100));
+  const sub = document.getElementById('streakSub');
+  if(current === 0) sub.textContent = 'Solve one today to start a streak.';
+  else if(progress.completed && Object.values(progress.completed).includes(todayStr())) sub.textContent = "You're on fire — keep it going tomorrow.";
+  else sub.textContent = "Solve one today to keep the streak alive.";
+}
+
+/* ============================= DONUT CHART ============================= */
+function renderDonut(){
+  const counts = {Easy:0, Medium:0, Hard:0};
+  QUESTIONS.forEach(q=>{
+    if(!progress.completed[q.id]) return;
+    if(q.diff.startsWith('Easy')) counts.Easy++;
+    else if(q.diff.startsWith('Medium')) counts.Medium++;
+    else counts.Hard++;
+  });
+  const totalDone = counts.Easy+counts.Medium+counts.Hard;
+  const svg = document.getElementById('donutSvg');
+  const R = 50, C = 60, STROKE = 14;
+  const circumference = 2*Math.PI*R;
+  let offset = 0;
+  const colors = {Easy:'var(--easy)', Medium:'var(--medium)', Hard:'var(--hard)'};
+  let segs = '';
+  if(totalDone === 0){
+    segs = `<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--ring-track)" stroke-width="${STROKE}"/>`;
+  } else {
+    ['Easy','Medium','Hard'].forEach(k=>{
+      const frac = counts[k]/totalDone;
+      if(frac === 0) return;
+      const len = frac*circumference;
+      segs += `<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="${colors[k]}" stroke-width="${STROKE}"
+        stroke-dasharray="${len} ${circumference-len}" stroke-dashoffset="${-offset}" stroke-linecap="butt" transform="rotate(-90 ${C} ${C})"/>`;
+      offset += len;
+    });
+  }
+  svg.innerHTML = `${segs}<text x="${C}" y="${C-4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="800" font-size="22" fill="var(--text)">${totalDone}</text>
+    <text x="${C}" y="${C+14}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--text-dim)">solved</text>`;
+
+  const legend = document.getElementById('donutLegend');
+  const total = QUESTIONS.length;
+  const byDiffTotal = {Easy:0, Medium:0, Hard:0};
+  QUESTIONS.forEach(q=>{
+    if(q.diff.startsWith('Easy')) byDiffTotal.Easy++;
+    else if(q.diff.startsWith('Medium')) byDiffTotal.Medium++;
+    else byDiffTotal.Hard++;
+  });
+  legend.innerHTML = ['Easy','Medium','Hard'].map(k=>`
+    <div class="legend-item"><span class="legend-dot" style="background:${colors[k]}"></span> ${k} &nbsp;<b>${counts[k]}/${byDiffTotal[k]}</b></div>
+  `).join('');
+}
+
+/* ============================= HEATMAP ============================= */
+function renderHeatmap(){
+  const {dates} = computeStreak();
+  const dateCounts = {};
+  Object.values(progress.completed).forEach(d=>{ dateCounts[d] = (dateCounts[d]||0)+1; });
+
+  const heatmap = document.getElementById('heatmap');
+  heatmap.innerHTML = '';
+  const weeks = 14;
+  const today = new Date();
+  // align to start of week (Sunday) `weeks` weeks ago
+  const start = new Date(today);
+  start.setDate(start.getDate() - (weeks*7 - 1));
+  while(start.getDay() !== 0){ start.setDate(start.getDate()-1); }
+
+  let cursor = new Date(start);
+  for(let w=0; w<weeks+1; w++){
+    const col = document.createElement('div');
+    col.className = 'heat-col';
+    for(let d=0; d<7; d++){
+      const ds = todayStr(cursor);
+      const cnt = dateCounts[ds] || 0;
+      let lvl = 0;
+      if(cnt>=3) lvl=3; else if(cnt===2) lvl=2; else if(cnt===1) lvl=1;
+      const cell = document.createElement('div');
+      cell.className = 'heat-cell';
+      cell.dataset.lvl = lvl;
+      cell.title = `${ds}: ${cnt} solved`;
+      if(cursor > today) cell.style.visibility = 'hidden';
+      col.appendChild(cell);
+      cursor.setDate(cursor.getDate()+1);
+    }
+    heatmap.appendChild(col);
+  }
+  document.getElementById('heatSpan').textContent = start.toLocaleDateString('en-IN',{day:'2-digit',month:'short'}) + ' — today';
+}
+
+/* ============================= MASTER RENDER ============================= */
+function render(){
+  renderCatNav();
+  renderList();
+  renderStats();
+  renderDonut();
+  renderHeatmap();
+}
+
+initAuth();
+</script>
+</body>
+</html>
